@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Small towns on Mars</title>
+<meta name="description" content="A 3D globe of Mars with all 923 craters named after towns and villages on Earth. Is there one from your country?">
+<meta property="og:title" content="Small towns on Mars">
+<meta property="og:description" content="A 3D globe with all 923 Mars craters named after towns and villages on Earth. Is there one from your country?">
+<meta property="og:image" content="https://sssenaa.github.io/small-towns-on-mars/img/preview.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root { --sky: #e6b47d; --pale: #f6dcb8; --ink: #2a1209; --soft: #5c3216; --line: #b9814b; --sign: #0b4a9e; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body { margin: 0; color-scheme: light; background: var(--sky); color: var(--ink); font: 400 17px/1.5 Overpass, "Segoe UI", sans-serif; }
+h1, h2, p, ul, dl, dd, figure { margin: 0; padding: 0; }
+a { color: inherit; }
+main { height: 100%; display: grid; grid-template: auto minmax(0, 1fr) / minmax(300px, 390px) minmax(0, 1fr); }
+h1 { padding: 28px 0 10px 32px; font-size: clamp(38px, 4vw, 52px); font-weight: 800; line-height: 1.02; letter-spacing: -.02em; text-wrap: balance; }
+.text { grid-row: 2; padding: 0 8px 24px 32px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.stage { grid-area: 1 / 2 / 3 / 3; position: relative; overflow: hidden; background: radial-gradient(circle at 50% 50%, #fbe9cd 0, #f0c898 46%, var(--sky) 72%); }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+canvas.over { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--sign); outline-offset: 2px; }
+
+label { display: block; font-weight: 600; margin-bottom: 4px; }
+select, input, button { font: 400 17px/1.2 Overpass, "Segoe UI", sans-serif; color: var(--ink); background: var(--pale); border: 1px solid var(--line); border-radius: 6px; min-height: 44px; }
+select, input { width: 100%; padding: 6px 10px; }
+button { padding: 8px 14px; cursor: pointer; }
+button:hover { background: #fff1da; }
+.towns { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.towns button[aria-current="true"] { background: var(--sign); border-color: var(--sign); color: #fff; }
+details { border-top: 1px solid var(--line); padding-top: 12px; }
+summary { font-weight: 600; cursor: pointer; min-height: 32px; }
+details p { margin-top: 8px; font-size: 16px; }
+
+.names { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.names span { position: absolute; left: 0; top: 0; padding: 3px 7px 1px; border-radius: 4px; background: rgba(255, 246, 231, .92); font-size: 14px; font-weight: 600; line-height: 1.25; white-space: nowrap; }
+.names .main { background: var(--sign); color: #fff; }
+.zoom { position: absolute; right: 24px; top: 24px; display: grid; gap: 6px; }
+.zoom button { width: 44px; padding: 0; font-size: 24px; }
+.wait { position: absolute; inset: auto 0 50%; text-align: center; font-weight: 600; }
+
+.sign { grid-area: 1 / 2 / 3 / 3; place-self: end; z-index: 2; width: clamp(256px, 24vw, 324px); margin: 0 24px 24px; padding: 5px; background: var(--sign); color: #fff; border-radius: 14px; box-shadow: 0 10px 24px rgba(70, 30, 5, .35); }
+.sign > div { border: 2px solid #fff; border-radius: 10px; padding: 14px 16px 12px; }
+.sign h2 { font-size: 34px; font-weight: 800; line-height: 1.05; overflow-wrap: anywhere; }
+.sign dl { display: grid; grid-template-columns: auto 1fr; gap: 0 14px; margin-top: 10px; font-size: 16px; }
+.sign dd { font-weight: 600; text-align: right; }
+.sign p { font-size: 16px; line-height: 1.4; }
+.sign #note:not(:empty) { margin-top: 10px; }
+figure { margin-top: 12px; }
+.photo { position: relative; aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden; background: #6b6b6b; }
+.photo i { position: absolute; left: 0; right: 0; top: 50%; aspect-ratio: 1; transform: translateY(-50%); background-size: 500% 500%; }
+.photo b { position: absolute; left: 50%; top: 50%; aspect-ratio: 1; min-width: 14px; transform: translate(-50%, -50%); border: 2px solid #ffd23e; border-radius: 50%; }
+figcaption { margin-top: 6px; font-size: 14px; line-height: 1.35; }
+
+@media (max-width: 820px) {
+  main { height: auto; display: block; }
+  h1 { padding: 18px 16px 10px; font-size: 38px; }
+  .stage { position: sticky; top: 0; height: 46vh; height: 46svh; z-index: 1; }
+  .sign { width: auto; margin: 12px 16px 20px; }
+  .text { padding: 0 16px 32px; overflow: visible; }
+  .zoom { right: 12px; top: 12px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Small towns on Mars</h1>
+  <div class="stage">
+    <canvas id="globe" tabindex="0" role="img" aria-label="Globe of Mars with a dot for every crater named after a town. Arrow keys turn it, plus and minus zoom."></canvas>
+    <div class="names" id="names" aria-hidden="true"></div>
+    <p class="wait" id="wait">Loading the map of Mars</p>
+    <div class="zoom"><button type="button" id="in" aria-label="Zoom in">+</button><button type="button" id="out" aria-label="Zoom out">−</button></div>
+  </div>
+  <section class="sign" aria-live="polite" hidden id="sign"><div>
+    <h2 id="name"></h2>
+    <p id="origin"></p>
+    <dl>
+      <dt>Population</dt><dd>0</dd>
+      <dt>Crater width</dt><dd id="width"></dd>
+      <dt>Named in</dt><dd id="year"></dd>
+    </dl>
+    <p id="note"></p>
+    <figure><div class="photo"><i id="photo"></i><b id="ring"></b></div><figcaption id="caption"></figcaption></figure>
+  </div></section>
+  <div class="text">
+    <p>Small craters on Mars are named after small towns and villages on Earth. This globe shows all <span id="total">923</span> of them. Is there one from your country?</p>
+    <div><label for="country">Country</label><select id="country"></select></div>
+    <ul class="towns" id="towns"></ul>
+    <div><label for="find">Find a town</label><input id="find" list="all" autocomplete="off" placeholder="For example, Jezero"><datalist id="all"></datalist></div>
+    <div><button type="button" id="any">Take me to any town</button></div>
+    <details><summary>About the names and the pictures</summary>
+      <p>The International Astronomical Union approves every name on Mars. For small craters it uses towns and villages of about 100,000 people or fewer. The names are only a source of words: they do not honour the towns. Some early names are ports and capitals.</p>
+      <p>Country names follow the official list, with a few old ones updated.</p>
+      <p>Names: <a href="https://planetarynames.wr.usgs.gov/">Gazetteer of Planetary Nomenclature</a>, IAU and USGS. Globe: NASA Viking and MOLA. Close-ups: THEMIS infrared, NASA/JPL/ASU. Hills on the globe are exaggerated.</p>
+      <p>Made by Sena Yakıcılar.</p>
+    </details>
+  </div>
+</main>
+<script src="lib/three.min.js"></script>
+<script src="globe.js"></script>
+</body>
+</html>
